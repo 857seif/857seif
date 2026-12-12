@@ -1,0 +1,49 @@
+/* Design tokens: every colour, font, space, radius and motion value lives here. */
+:root{
+  /* palette */
+  --black:#000000;
+  --panel:#04140A;
+  --deep:#0A3D1A;
+  --phos:#33FF66;
+  --dim:#7FBF8F;
+  --amber:#FFB000;
+  --white:#E8FFE8;
+
+  /* roles */
+  --bg:var(--black);
+  --fg:var(--white);
+  --accent:var(--phos);
+  --line:1px solid rgba(51,255,102,.35);
+  --line-soft:1px solid rgba(51,255,102,.18);
+  --glow:0 0 6px rgba(51,255,102,.55), 0 0 22px rgba(51,255,102,.25);
+
+  /* type */
+  --font-display:'Major Mono Display', ui-monospace, monospace;
+  --font-text:'JetBrains Mono', ui-monospace, monospace;
+  --fs-body:15.5px;
+  --fs-mono:.74rem;
+  --fs-label:.74rem;
+  --fs-h1:clamp(2.8rem, 6.4vw, 6.3rem);
+  --fs-h2:clamp(2.2rem, 4.8vw, 4.4rem);
+  --fs-beat:clamp(1.9rem, 3.4vw, 3.2rem);
+  --fs-counter:clamp(3rem, 6vw, 5.4rem);
+  --fs-closing:clamp(2.6rem, 6vw, 5.6rem);
+  --fs-h3:1.7rem;
+
+  /* space scale */
+  --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:22px; --s-6:30px;
+  --s-7:40px; --s-8:50px; --s-9:60px;
+  --gut:clamp(16px, 3.4vw, 48px);
+  --sec-y:clamp(80px, 10vw, 140px);
+  --navh:54px;
+
+  /* radii: the template is square and hairline */
+  --r-0:0; --r-pill:999px;
+
+  /* motion */
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --t-fast:150ms;
+  --t-mid:250ms;
+  --t-enter:600ms;
+  --stagger:70ms;
+}

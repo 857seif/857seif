@@ -1,0 +1,17 @@
+.log-table{width:100%;border-collapse:collapse;font-size:.82rem}
+.log-table th{text-align:left;color:var(--dim);font-weight:400;padding:10px 12px;border-bottom:var(--line)}
+.log-table td{padding:16px 12px;border-bottom:var(--line);vertical-align:middle}
+.log-table td b{color:var(--phos);font-weight:800;font-size:.95rem;display:block}
+.log-table__repo{color:var(--dim);font-size:.68rem;opacity:.75}
+.log-table tr:hover td{background:rgba(51,255,102,.06)}
+.log-table td:last-child{text-align:right}
+@media (max-width:760px){
+  .log-table thead{display:none}
+  .log-table,.log-table tbody{display:block}
+  .log-table tr{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:14px 0;border-bottom:var(--line)}
+  .log-table td{border:0;padding:2px 0}
+  .log-table td:nth-child(1){grid-column:1}
+  .log-table td:nth-child(2),.log-table td:nth-child(3),.log-table td:nth-child(4){grid-column:1;color:var(--dim);font-size:.72rem}
+  .log-table td:nth-child(4):before{content:"last push · "}
+  .log-table td:last-child{grid-column:2;grid-row:1 / span 4;align-self:center;text-align:right}
+}

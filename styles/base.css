@@ -1,0 +1,126 @@
+*,*:before,*:after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;background:var(--bg);scroll-behavior:smooth;scroll-padding-top:calc(var(--navh) + 8px)}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-text);font-size:var(--fs-body);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+/* CRT scanline film over everything, never intercepts pointers */
+body:after{content:"";position:fixed;inset:0;z-index:90;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
+img,video,canvas,svg{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+em{font-style:normal}
+h1,h2,h3,p,dl,dd,dt,figure{margin:0}
+[hidden]{display:none!important}
+::selection{background:var(--phos);color:var(--black)}
+:focus-visible{outline:1px solid var(--amber);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:fixed;left:12px;top:-60px;z-index:100;background:var(--phos);color:var(--black);padding:8px 14px}
+.skip:focus{top:12px}
+.wrap{width:min(1280px,100% - 2 * var(--gut));margin-inline:auto}
+.mono{font-family:var(--font-text);font-size:var(--fs-mono);letter-spacing:.04em}
+.label{color:var(--amber);margin-bottom:var(--s-4);font-size:var(--fs-label)}
+.label:before{content:"// ";color:var(--dim)}
+
+/* display type */
+h1,.h2,.beat h2{font-family:var(--font-display);font-weight:400;letter-spacing:-.02em;color:var(--phos);text-shadow:var(--glow);text-wrap:balance}
+h1 em,.h2 em,.beat h2 em{color:var(--amber);text-shadow:0 0 8px rgba(255,176,0,.6),0 0 26px rgba(255,176,0,.3)}
+.h2{font-size:var(--fs-h2);line-height:1.02}
+
+/* word-mask rise: each word sits in an overflow-hidden mask */
+.w-mask{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.06em;margin-bottom:-.06em}
+.w{display:inline-block;transform:translate3d(0,105%,0);transition:transform var(--t-enter) var(--ease)}
+[data-rise].is-in .w{transform:translate3d(0,0,0)}
+[data-rise].is-in .w-mask:nth-child(2) .w{transition-delay:calc(var(--stagger) * 1)}
+[data-rise].is-in .w-mask:nth-child(3) .w{transition-delay:calc(var(--stagger) * 2)}
+[data-rise].is-in .w-mask:nth-child(4) .w{transition-delay:calc(var(--stagger) * 3)}
+[data-rise].is-in .w-mask:nth-child(5) .w{transition-delay:calc(var(--stagger) * 4)}
+[data-rise].is-in .w-mask:nth-child(6) .w{transition-delay:calc(var(--stagger) * 5)}
+[data-rise].is-in .w-mask:nth-child(7) .w{transition-delay:calc(var(--stagger) * 6)}
+[data-rise].is-in .w-mask:nth-child(n+8) .w{transition-delay:calc(var(--stagger) * 7)}
+
+/* generic reveal */
+[data-reveal]{opacity:0;transform:translate3d(0,18px,0);transition:opacity var(--t-enter) var(--ease),transform var(--t-enter) var(--ease);transition-delay:var(--delay,0ms)}
+[data-reveal].is-in{opacity:1;transform:none}
+[data-reveal-delay]{--delay:0ms}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:.6em;min-height:44px;padding:.8em 1.3em;font-family:var(--font-text);font-weight:800;font-size:.84rem;letter-spacing:.02em;border:1px solid var(--phos);transition:background var(--t-fast) steps(2),color var(--t-fast) steps(2),box-shadow var(--t-mid)}
+.btn--phos{background:var(--phos);color:var(--black);box-shadow:var(--glow)}
+.btn--phos:hover{background:var(--amber);border-color:var(--amber);box-shadow:0 0 18px rgba(255,176,0,.6)}
+.btn--ghost{color:var(--phos);background:rgba(0,0,0,.5)}
+.btn--ghost:hover{background:rgba(51,255,102,.12);box-shadow:var(--glow)}
+.btn--sm{padding:.5em .9em;font-size:.72rem;min-height:36px}
+.cursor{width:.55em;height:1.05em;background:currentColor;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.blink{animation:blink 1s steps(1) infinite}
+.link{color:var(--phos);border-bottom:1px dashed currentColor}
+.link:hover{color:var(--amber)}
+
+/* media frame */
+.ph{position:relative;aspect-ratio:var(--ar,4/5)}
+.ph__in{position:absolute;inset:0;overflow:hidden;border:var(--line);background:#010a04}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:contrast(1.15) saturate(1.1) brightness(.95) hue-rotate(-6deg)}
+.ph__in:before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.4) 0 1px,transparent 1px 3px)}
+.ph__in:after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;box-shadow:inset 0 0 90px rgba(0,0,0,.85);background:radial-gradient(120% 90% at 50% 40%,rgba(51,255,102,.06),transparent 60%)}
+.ph--flat .ph__in{border-left:0;border-right:0}
+/* A frame whose file has not arrived opens on its own hatch texture, flagged by script. */
+.ph.is-fallback .ph__in{background-image:repeating-linear-gradient(135deg,rgba(51,255,102,.09) 0 2px,transparent 2px 12px)}
+.ph.is-fallback .ph__in img{visibility:hidden}
+.px{position:absolute;inset:-9% 0}
+[data-reveal-img]{clip-path:inset(0 0 100% 0);transition:clip-path 900ms var(--ease)}
+[data-reveal-img].is-in{clip-path:inset(0 0 0 0)}
+
+/* sections */
+.sec{padding:var(--sec-y) 0;position:relative;border-top:var(--line)}
+.sec__head{margin-bottom:var(--s-8)}
+.sec__foot{margin-top:var(--s-7)}
+
+/* nav */
+.nav{position:fixed;z-index:60;top:0;left:0;right:0;height:var(--navh);display:flex;align-items:center;gap:26px;padding:0 var(--gut);border-bottom:1px solid transparent;transition:background .3s,border-color .3s}
+.nav.is-stuck{background:rgba(0,0,0,.86);border-color:rgba(51,255,102,.25);backdrop-filter:blur(6px)}
+.brand{display:inline-flex;align-items:center;gap:10px;color:var(--phos);font-weight:800;font-size:.86rem}
+.brand__mark{width:24px;height:24px;filter:drop-shadow(0 0 4px rgba(51,255,102,.7))}
+.brand__sweep{transform-origin:16px 16px;animation:sweep 3s linear infinite}
+@keyframes sweep{to{transform:rotate(360deg)}}
+.brand__tilde{color:var(--white);opacity:.6;margin-left:-6px}
+.nav__links{display:flex;gap:22px;margin-left:8px}
+.nav__links a{color:var(--dim);padding:6px 2px}
+.nav__links a:before{content:"[";opacity:0;margin-right:2px;color:var(--phos)}
+.nav__links a:after{content:"]";opacity:0;margin-left:2px;color:var(--phos)}
+.nav__links a:hover,.nav__links a[aria-current]{color:var(--phos);text-shadow:var(--glow)}
+.nav__links a:hover:before,.nav__links a:hover:after,.nav__links a[aria-current]:before,.nav__links a[aria-current]:after{opacity:1}
+.nav__status{margin-left:auto;color:var(--dim);display:inline-flex;align-items:center;gap:8px}
+.nav__status i{width:6px;height:6px;background:var(--phos);box-shadow:var(--glow);animation:blink 1.4s steps(1) infinite}
+.nav__status b{color:var(--white);font-weight:400}
+.nav__apply{color:var(--black);background:var(--amber);padding:8px 12px;font-weight:800;min-height:32px;display:inline-flex;align-items:center}
+.nav__apply:hover{background:var(--phos)}
+.burger{display:none;color:var(--phos);border:var(--line);padding:8px 12px;font-size:.74rem;min-height:40px}
+.menu{position:fixed;inset:var(--navh) 0 0;z-index:55;background:rgba(0,0,0,.97);padding:30px var(--gut);display:flex;flex-direction:column;gap:26px;color:var(--dim)}
+.menu nav{display:grid;gap:6px}
+.menu nav a{font-size:1.5rem;color:var(--phos);text-shadow:var(--glow);padding:4px 0}
+.menu nav a:before{content:"> ";color:var(--dim)}
+
+/* crosshair cursor */
+.xh{position:fixed;left:-12px;top:-12px;z-index:95;width:24px;height:24px;pointer-events:none;opacity:0;transition:opacity .3s}
+.has-xh .xh{opacity:1}
+.xh:before,.xh:after{content:"";position:absolute;background:var(--phos);box-shadow:0 0 6px var(--phos)}
+.xh:before{left:0;right:0;top:11.5px;height:1px}
+.xh:after{top:0;bottom:0;left:11.5px;width:1px}
+.has-xh .xh--2{opacity:.35}
+.has-xh .xh--3{opacity:.15}
+
+@media (max-width:1100px){
+  .nav__links,.nav__status{display:none}
+  .nav__apply{margin-left:auto}
+  .burger{display:inline-block}
+}
+@media (max-width:760px){
+  :root{--fs-body:14.5px}
+  /* the full-screen multiply film is the most expensive paint on a phone; keep the look, drop the blend */
+  body:after{mix-blend-mode:normal}
+  .brand__host{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .brand__sweep,.cursor,.blink,.nav__status i{animation:none}
+  [data-reveal],[data-reveal-img]{opacity:1;transform:none;clip-path:none;transition:none}
+  .w{transform:none!important;transition:none!important}
+}

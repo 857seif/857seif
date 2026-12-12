@@ -1,0 +1,16 @@
+.faq__grid{display:grid;grid-template-columns:1fr 1.5fr;gap:clamp(30px,6vw,90px)}
+.faq__fig{margin-top:36px;max-width:220px}
+.faq__fig img{width:100%;height:auto;border:var(--line);filter:saturate(1.05) contrast(1.05)}
+.faq__fig figcaption{color:var(--dim);margin-top:8px;font-size:.66rem}
+.acc__item{border-bottom:var(--line)}
+.acc__item h3{margin:0}
+.acc__item button{width:100%;display:grid;grid-template-columns:34px 1fr 20px;gap:10px;text-align:left;padding:16px 0;font-size:1rem;font-weight:600;color:var(--white)}
+.acc__item button .mono{color:var(--amber);padding-top:3px}
+.acc__item button i{font-style:normal;color:var(--phos)}
+.acc__item button:hover{color:var(--phos)}
+.acc__item button[aria-expanded="true"] i{color:var(--amber)}
+.acc__panel{overflow:hidden}
+.acc__panel p{padding:0 0 18px 44px;color:var(--dim);max-width:44em}
+.acc__panel.is-anim{transition:opacity var(--t-mid) var(--ease),transform var(--t-mid) var(--ease)}
+.acc__panel.is-closed{opacity:0;transform:translate3d(0,-4px,0)}
+@media (max-width:760px){.faq__grid{grid-template-columns:1fr}.acc__panel p{padding-left:0}}

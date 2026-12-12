@@ -1,0 +1,9 @@
+.closing{position:relative;min-height:90svh;display:flex;align-items:center;overflow:hidden;isolation:isolate;border-top:var(--line)}
+.closing__media{position:absolute;inset:0;z-index:-1}
+.closing__media .ph{position:absolute;inset:0;aspect-ratio:auto}
+.closing__media .ph__in{border:0}
+.closing__media img{object-position:70% 50%}
+.closing__media .ph__in:after{background:linear-gradient(90deg,rgba(0,0,0,.9),rgba(0,0,0,.4) 50%,transparent)}
+.closing__in{display:grid;gap:22px;justify-items:start}
+.closing__in .h2{font-size:clamp(2.2rem,5vw,4.6rem);max-width:18ch}
+.closing__in p{color:var(--dim)}

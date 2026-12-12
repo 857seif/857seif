@@ -1,0 +1,19 @@
+.tool-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.tool{display:grid;border:var(--line);background:#010603;transition:border-color .2s,box-shadow .3s}
+.tool:hover{border-color:var(--phos);box-shadow:0 0 30px rgba(51,255,102,.18)}
+.tool__ph .ph__in{border:0;border-bottom:var(--line)}
+.tool__ph img{transition:scale 1s var(--ease),filter .4s}
+.tool:hover .tool__ph img{scale:1.05;filter:contrast(1.2) saturate(1.2) brightness(1.1)}
+.tool__scan{position:absolute;left:0;right:0;top:-30%;height:30%;z-index:4;background:linear-gradient(180deg,transparent,rgba(51,255,102,.18),transparent);opacity:0}
+.tool:hover .tool__scan{opacity:1;animation:scanv 1.4s linear infinite}
+@keyframes scanv{to{top:100%}}
+.tool__body{padding:18px 20px 22px;display:grid;gap:8px}
+.tool__id{color:var(--amber);display:flex;justify-content:space-between}
+.tool__id span{color:var(--dim)}
+.tool h3{font-family:var(--font-display);font-weight:400;font-size:var(--fs-h3);color:var(--phos);text-shadow:var(--glow);line-height:1.05}
+.tool__stack{color:var(--dim)}
+.tool__ships{font-size:.88rem;opacity:.85}
+.tool__ships .mono{color:var(--amber)}
+.tool__foot b{color:var(--white);font-weight:800;font-size:1rem}
+@media (max-width:1100px){.tool-grid{grid-template-columns:1fr 1fr}}
+@media (max-width:760px){.tool-grid{grid-template-columns:1fr}}
