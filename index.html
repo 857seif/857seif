@@ -1,359 +1,441 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>SEIF | Reverse Engineering · Cracking · Binary Research</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700;14..32,800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-<style>
-*{margin:0;padding:0;box-sizing:border-box}
-:root{--a:#FF2A6D;--ag:rgba(255,42,109,0.3);--bg:#06060A;--c:rgba(18,18,28,0.75);--t:#E8E8F0;--td:#7A7A8E;--bd:rgba(255,255,255,0.05);--g1:#FF2A6D;--g2:#FF7A00;--g3:#00D4FF;--g4:#BD00FF}
-body{background:#030305;color:var(--t);font-family:'Inter',sans-serif;min-height:100vh;overflow-x:hidden;cursor:none}
-::selection{background:var(--a);color:#000}
-::-webkit-scrollbar{width:4px}
-::-webkit-scrollbar-track{background:#0a0a12}
-::-webkit-scrollbar-thumb{background:var(--a);border-radius:8px}
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>SEIF — Reverse engineering &amp; low-level Windows tools</title>
+  <meta name="description" content="Seif builds small, sharp tools for Windows: a static PE analyzer, a Rust browser, a WNF decoder and more. Twelve tools, all public on GitHub." />
+  <meta name="theme-color" content="#000000" />
+  <link rel="canonical" href="https://857seif.github.io/857seif/" />
 
-.cursor{position:fixed;width:20px;height:20px;border:1px solid var(--a);border-radius:50%;pointer-events:none;z-index:9999;transition:transform 0.08s,background 0.2s;mix-blend-mode:difference}
-.cursor.hover{transform:scale(2.5);background:var(--a);border-color:transparent}
-.cursor-dot{position:fixed;width:4px;height:4px;background:var(--a);border-radius:50%;pointer-events:none;z-index:10000}
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="SEIF — reverse engineering & low-level Windows" />
+  <meta property="og:description" content="Reverse engineering, low-level Windows and the tools that come out of it. Twelve public tools, one toolbox." />
+  <meta property="og:url" content="https://857seif.github.io/857seif/" />
+  <meta property="og:image" content="https://857seif.github.io/857seif/gif.gif" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="SEIF — reverse engineering & low-level Windows" />
+  <meta name="twitter:description" content="Reverse engineering, low-level Windows and the tools that come out of it." />
+  <meta name="twitter:image" content="https://857seif.github.io/857seif/gif.gif" />
 
-.canvas-bg{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none}
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%2333FF66' stroke-width='1.5'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%23FFB000'/%3E%3C/svg%3E" />
 
-.wrap{max-width:1280px;margin:0 auto;padding:0 40px;position:relative;z-index:10}
-@media(max-width:700px){.wrap{padding:0 20px}}
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Major+Mono+Display&family=JetBrains+Mono:ital,wght@0,400;0,600;0,800;1,400&display=swap" rel="stylesheet" />
 
-.nav{position:fixed;top:0;left:0;right:0;padding:20px 0;background:rgba(3,3,5,0.85);backdrop-filter:blur(30px) saturate(180%);border-bottom:1px solid var(--bd);z-index:100;transition:0.3s}
-.nav.sc{padding:10px 0;background:rgba(3,3,5,0.95);border-bottom-color:var(--a)}
-.nav-in{display:flex;justify-content:space-between;align-items:center}
-.logo{font-family:'Space Mono',monospace;font-weight:700;font-size:1.1rem;background:linear-gradient(135deg,#fff,var(--a));-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:2px}
-.nav-l{display:flex;gap:36px;align-items:center}
-.nav-l a{text-decoration:none;font-size:11px;font-weight:600;color:#888;transition:0.3s;font-family:'Space Mono',monospace;letter-spacing:1.5px;position:relative}
-.nav-l a::after{content:'';position:absolute;bottom:-6px;left:0;width:0;height:1px;background:var(--a);transition:0.3s}
-.nav-l a:hover{color:var(--a)}
-.nav-l a:hover::after{width:100%}
-.nav-l a.active{color:var(--a)}
-.nav-l a.active::after{width:100%}
-.mob-btn{display:none;background:none;border:none;color:#fff;font-size:24px;cursor:none}
-.mob-menu{position:fixed;inset:0;background:rgba(3,3,5,0.98);z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:40px;opacity:0;pointer-events:none;transition:0.4s}
-.mob-menu.open{opacity:1;pointer-events:auto}
-.mob-menu a{font-size:32px;font-weight:700;color:#fff;text-decoration:none;letter-spacing:2px;transition:0.3s}
-.mob-menu a:hover{color:var(--a)}
+  <link rel="stylesheet" href="styles/tokens.css" />
+  <link rel="stylesheet" href="styles/base.css" />
+  <link rel="stylesheet" href="styles/hero.css" />
+  <link rel="stylesheet" href="styles/chapter.css" />
+  <link rel="stylesheet" href="styles/tools.css" />
+  <link rel="stylesheet" href="styles/outcomes.css" />
+  <link rel="stylesheet" href="styles/log.css" />
+  <link rel="stylesheet" href="styles/stack.css" />
+  <link rel="stylesheet" href="styles/faq.css" />
+  <link rel="stylesheet" href="styles/closing.css" />
+  <link rel="stylesheet" href="styles/footer.css" />
 
-@media(max-width:800px){.nav-l{display:none}.mob-btn{display:block}}
-
-.hero{min-height:100vh;display:flex;align-items:center;padding:120px 0 80px;position:relative}
-.hero-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:60px;align-items:center}
-@media(max-width:900px){.hero-grid{grid-template-columns:1fr}}
-
-.badge{display:inline-flex;align-items:center;gap:10px;background:rgba(255,42,109,0.08);border:1px solid rgba(255,42,109,0.3);padding:8px 20px;border-radius:60px;font-size:11px;font-weight:700;letter-spacing:2px;color:var(--a);margin-bottom:30px;font-family:'Space Mono',monospace;animation:fadeUp 0.8s 0.2s both}
-.badge::before{content:'';width:6px;height:6px;background:var(--a);border-radius:50%;animation:pulse 2s infinite}
-@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(1.3)}}
-
-h1{font-size:clamp(3rem,8vw,6.5rem);font-weight:800;line-height:1.05;letter-spacing:-0.03em;margin-bottom:24px}
-.h1-line{display:block;overflow:hidden}
-.h1-line span{display:block;animation:slideUp 0.8s cubic-bezier(0.16,1,0.3,1) both}
-.h1-line:nth-child(1) span{animation-delay:0.3s}
-.h1-line:nth-child(2) span{animation-delay:0.5s}
-.h1-line:nth-child(3) span{animation-delay:0.7s}
-.hl{background:linear-gradient(120deg,#fff,var(--a),var(--g2));-webkit-background-clip:text;background-clip:text;color:transparent}
-@keyframes slideUp{from{transform:translateY(100%);opacity:0}to{transform:translateY(0);opacity:1}}
-@keyframes fadeUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
-
-.desc{font-size:1.05rem;color:#9a9aaf;max-width:520px;border-left:3px solid var(--a);padding-left:28px;margin:28px 0 36px;line-height:1.7;animation:fadeUp 0.8s 0.9s both}
-
-.btn-g{display:flex;gap:16px;flex-wrap:wrap;animation:fadeUp 0.8s 1.1s both}
-.btn-p{background:var(--a);border:none;padding:14px 36px;border-radius:60px;font-weight:700;font-size:12px;color:#000;text-decoration:none;transition:0.3s;letter-spacing:1px;display:inline-flex;align-items:center;gap:8px;font-family:'Space Mono',monospace}
-.btn-p:hover{transform:translateY(-2px);box-shadow:0 10px 40px rgba(255,42,109,0.4)}
-.btn-p svg{width:14px;height:14px}
-.btn-o{border:1px solid #333;padding:14px 36px;border-radius:60px;text-decoration:none;color:#bbb;font-weight:600;transition:0.3s;font-size:12px;letter-spacing:1px;font-family:'Space Mono',monospace}
-.btn-o:hover{border-color:var(--a);color:var(--a);box-shadow:0 0 30px rgba(255,42,109,0.15)}
-
-.hero-visual{position:relative;height:400px;display:flex;align-items:center;justify-content:center}
-.hex-ring{position:absolute;width:300px;height:300px;border:1px solid rgba(255,42,109,0.15);border-radius:50%;animation:spin 20s linear infinite}
-.hex-ring:nth-child(2){width:380px;height:380px;border-color:rgba(255,42,109,0.08);animation-direction:reverse;animation-duration:30s}
-.hex-ring:nth-child(3){width:220px;height:220px;border-color:rgba(255,42,109,0.2);animation-duration:15s}
-@keyframes spin{to{transform:rotate(360deg)}}
-.hero-center{position:relative;z-index:2;text-align:center}
-.hero-center .big{font-family:'Space Mono',monospace;font-size:80px;font-weight:700;color:transparent;-webkit-text-stroke:1px rgba(255,42,109,0.3);animation:glow 3s ease-in-out infinite}
-@keyframes glow{0%,100%{-webkit-text-stroke-color:rgba(255,42,109,0.3)}50%{-webkit-text-stroke-color:rgba(255,42,109,0.6)}}
-.hero-center .sub{font-size:11px;letter-spacing:4px;color:#555;margin-top:10px;font-family:'Space Mono',monospace}
-
-.stats{display:flex;gap:1px;background:var(--bd);border-radius:24px;overflow:hidden;margin:60px 0 100px;border:1px solid var(--bd);backdrop-filter:blur(10px)}
-.stat{flex:1;padding:32px 20px;text-align:center;background:var(--c);transition:0.3s;position:relative;overflow:hidden}
-.stat::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--a);transform:scaleX(0);transition:0.3s}
-.stat:hover::before{transform:scaleX(1)}
-.stat:hover{background:rgba(255,42,109,0.03)}
-.stat-n{font-size:36px;font-weight:800;color:var(--a);font-family:'Space Mono',monospace;letter-spacing:-1px}
-.stat-l{font-size:9px;letter-spacing:3px;margin-top:8px;color:#666;text-transform:uppercase;font-weight:600}
-@media(max-width:600px){.stats{flex-wrap:wrap}.stat{min-width:50%}}
-
-.sec{padding:100px 0;border-top:1px solid var(--bd);position:relative}
-.sec-tag{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:4px;color:var(--a);margin-bottom:16px;display:flex;align-items:center;gap:12px}
-.sec-tag::before{content:'';width:30px;height:1px;background:var(--a);opacity:0.5}
-.sec-title{font-size:clamp(2rem,5vw,3.2rem);font-weight:700;margin-bottom:50px;letter-spacing:-0.02em}
-.sec-title span{color:var(--a)}
-
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px}
-.card{background:var(--c);backdrop-filter:blur(20px);border:1px solid var(--bd);border-radius:24px;padding:32px;transition:0.4s;position:relative;overflow:hidden;cursor:none}
-.card::before{content:'';position:absolute;top:0;left:0;right:0;height:0;background:linear-gradient(180deg,rgba(255,42,109,0.08),transparent);transition:0.4s}
-.card:hover::before{height:100%}
-.card:hover{border-color:rgba(255,42,109,0.3);transform:translateY(-6px);box-shadow:0 20px 60px rgba(0,0,0,0.4)}
-.card h3{font-size:1.2rem;margin-bottom:14px;font-weight:700;position:relative;z-index:1}
-.card p{color:#9a9aaf;font-size:0.9rem;line-height:1.6;position:relative;z-index:1}
-.card .icon{font-size:28px;margin-bottom:16px;display:block;position:relative;z-index:1}
-.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;position:relative;z-index:1}
-.tag{background:rgba(255,255,255,0.04);padding:5px 14px;border-radius:40px;font-size:10px;color:#888;letter-spacing:0.5px;border:1px solid rgba(255,255,255,0.05);transition:0.3s}
-.card:hover .tag{background:rgba(255,42,109,0.1);border-color:rgba(255,42,109,0.2);color:var(--a)}
-
-.tool-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:50px}
-.tool-row .tag{background:rgba(255,42,109,0.1);border-color:rgba(255,42,109,0.2);color:var(--a);font-size:11px;padding:6px 16px;cursor:none;transition:0.3s}
-.tool-row .tag:hover{background:var(--a);color:#000;transform:translateY(-2px)}
-
-.skills{background:rgba(0,0,0,0.3);border-radius:24px;border:1px solid var(--bd);overflow:hidden}
-.skill-r{display:grid;grid-template-columns:1.5fr 1fr 2fr;padding:16px 28px;border-bottom:1px solid rgba(255,255,255,0.03);font-size:14px;align-items:center;transition:0.3s}
-.skill-r:hover{background:rgba(255,42,109,0.03)}
-.skill-h{background:rgba(255,42,109,0.06);font-weight:700;color:var(--a);font-size:11px;letter-spacing:1px}
-.skill-r div:first-child{font-weight:600}
-.skill-r div:nth-child(2){color:var(--a);font-family:'Space Mono',monospace;font-size:13px}
-.skill-r div:last-child{color:#777;font-size:13px}
-@media(max-width:650px){.skill-r{grid-template-columns:1fr 1fr}.skill-r div:last-child{display:none}}
-
-.contact{background:linear-gradient(145deg,rgba(255,42,109,0.06),rgba(0,0,0,0.3));border-radius:32px;padding:60px 40px;text-align:center;margin:80px 0 40px;border:1px solid rgba(255,42,109,0.15);position:relative;overflow:hidden}
-.contact::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(circle,rgba(255,42,109,0.03),transparent 70%);animation:rotate 20s linear infinite}
-@keyframes rotate{to{transform:rotate(360deg)}}
-.contact h3{font-size:clamp(2rem,4vw,3rem);font-weight:800;margin-bottom:16px;position:relative;z-index:1}
-.contact p{color:#888;margin-bottom:32px;position:relative;z-index:1}
-
-footer{text-align:center;padding:50px 0;color:#444;font-size:12px;border-top:1px solid var(--bd)}
-footer p{line-height:2}
-
-.reveal{opacity:0;transform:translateY(40px);transition:0.8s cubic-bezier(0.16,1,0.3,1)}
-.reveal.vis{opacity:1;transform:translateY(0)}
-
-.theme-sw{position:fixed;bottom:24px;right:24px;z-index:200;background:rgba(18,18,28,0.9);backdrop-filter:blur(20px);border:1px solid var(--bd);border-radius:60px;padding:12px 24px;font-family:'Space Mono',monospace;font-size:11px;font-weight:700;color:var(--a);transition:0.3s;display:flex;align-items:center;gap:10px;cursor:none}
-.theme-sw:hover{background:var(--a);color:#000;border-color:var(--a)}
-.theme-p{position:fixed;bottom:85px;right:24px;background:rgba(12,12,20,0.95);backdrop-filter:blur(30px);border-radius:24px;padding:20px;width:260px;border:1px solid var(--bd);z-index:199;opacity:0;visibility:hidden;transform:scale(0.95);transition:0.3s}
-.theme-p.open{opacity:1;visibility:visible;transform:scale(1)}
-.theme-g{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
-.theme-c{height:44px;border-radius:12px;cursor:none;transition:0.2s;border:2px solid transparent;position:relative}
-.theme-c.active{border-color:#fff;transform:scale(1.05)}
-.theme-c:hover{transform:scale(1.1)}
-
-.banner{margin-top:90px;border-radius:24px;overflow:hidden;position:relative;box-shadow:0 30px 60px -20px rgba(0,0,0,0.6);border:1px solid var(--bd)}
-.banner img{width:100%;max-height:340px;object-fit:cover;display:block;opacity:0.85;transition:0.5s}
-.banner:hover img{opacity:1;transform:scale(1.02)}
-
-.marquee{overflow:hidden;white-space:nowrap;margin:60px 0;border-top:1px solid var(--bd);border-bottom:1px solid var(--bd);padding:20px 0}
-.marquee-in{display:inline-block;animation:marquee 25s linear infinite;font-family:'Space Mono',monospace;font-size:13px;color:#444;letter-spacing:2px}
-.marquee-in span{margin:0 40px}
-@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-
-.repo-card{cursor:none}
-</style>
-<base target="_blank">
+  <script defer src="scripts/modules/clock.js"></script>
+  <script defer src="scripts/modules/nav.js"></script>
+  <script defer src="scripts/modules/split.js"></script>
+  <script defer src="scripts/modules/reveal.js"></script>
+  <script defer src="scripts/modules/hero.js"></script>
+  <script defer src="scripts/modules/chapter.js"></script>
+  <script defer src="scripts/modules/counters.js"></script>
+  <script defer src="scripts/modules/filter.js"></script>
+  <script defer src="scripts/modules/accordion.js"></script>
+  <script defer src="scripts/modules/crosshair.js"></script>
+  <script defer src="scripts/main.js"></script>
 </head>
-<body>
-<div class="cursor" id="cursor"></div>
-<div class="cursor-dot" id="cursorDot"></div>
-<canvas class="canvas-bg" id="canvasBg"></canvas>
+<!-- All visible copy lives in this file. Section copy sits inside the section it belongs to,
+     marked with data-copy so it can be found and rewritten without touching styles or scripts. -->
+<body data-page="home">
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="xh" aria-hidden="true"></div>
+  <div class="xh xh--2" aria-hidden="true"></div>
+  <div class="xh xh--3" aria-hidden="true"></div>
 
-<div class="theme-sw" id="themeToggle">THEMES</div>
-<div class="theme-p" id="themePanel">
-<div style="font-size:12px;font-weight:700;letter-spacing:1px">PICK YOUR VIBE</div>
-<div class="theme-g" id="themeGrid"></div>
-</div>
+  <header class="nav" data-intro="nav">
+    <a class="brand" href="#top" aria-label="Seif, home">
+      <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
+        <circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="1" opacity=".5" />
+        <circle cx="16" cy="16" r="9" fill="none" stroke="currentColor" stroke-width="1" />
+        <g class="brand__sweep"><line x1="16" y1="16" x2="16" y2="2" stroke="currentColor" stroke-width="1.4" /></g>
+        <circle cx="16" cy="16" r="1.6" fill="currentColor" />
+      </svg>
+      <span class="brand__host">seif@857seif</span><span class="brand__tilde">:~$</span>
+    </a>
+    <nav class="nav__links mono" aria-label="Primary">
+      <a href="#tools">./tools</a>
+      <a href="#outcomes">./outcomes</a>
+      <a href="#log">./log</a>
+      <a href="#faq">man</a>
+    </nav>
+    <span class="nav__status mono"><i aria-hidden="true"></i>SYS OK · <b data-clock>--:--:--</b> · CAI</span>
+    <a class="nav__apply mono" href="https://github.com/857seif" rel="me">[ github ]</a>
+    <button class="burger mono" type="button" aria-expanded="false" aria-controls="menu" data-burger>menu</button>
+  </header>
 
-<nav class="nav" id="nav">
-<div class="wrap nav-in">
-<a href="#" class="logo">SEIF</a>
-<div class="nav-l">
-<a href="#cracking">CRACKING</a>
-<a href="#toolchain">TOOLCHAIN</a>
-<a href="#skills">SKILLS</a>
-<a href="#repos">RELEASES</a>
-</div>
-<button class="mob-btn" id="mobBtn">☰</button>
-</div>
-</nav>
-<div class="mob-menu" id="mobMenu">
-<a href="#cracking">CRACKING</a>
-<a href="#toolchain">TOOLCHAIN</a>
-<a href="#skills">SKILLS</a>
-<a href="#repos">RELEASES</a>
-</div>
+  <div class="menu mono" id="menu" hidden data-menu>
+    <p>// navigate</p>
+    <nav aria-label="Menu">
+      <a href="#top">top</a>
+      <a href="#tools">./tools</a>
+      <a href="#outcomes">./outcomes</a>
+      <a href="#log">./log</a>
+      <a href="#stack">./stack</a>
+      <a href="#faq">man</a>
+    </nav>
+    <p>// find</p>
+    <a href="https://github.com/857seif">github.com/857seif</a>
+  </div>
 
-<main>
-<div class="wrap">
-<div class="banner">
-<img src="https://raw.githubusercontent.com/857seif/857seif/main/gif.gif" alt="SEIF">
-</div>
+  <main id="main">
+    <!-- ============ HERO ============ -->
+    <section class="hero" id="top" aria-label="Seif">
+      <div class="hero__poster" aria-hidden="true">
+        <img src="https://www.draftly.space/preset-sites/bootloader/media/img/k1-grid-radar-1920.webp" alt="" width="1920" height="1080" fetchpriority="high" />
+      </div>
+      <p class="hero__ghost" aria-hidden="true">SEIF</p>
+      <video class="hero__video" data-hero-video muted loop playsinline preload="metadata" aria-hidden="true"
+        poster="https://www.draftly.space/preset-sites/bootloader/media/img/k1-grid-radar-1920.webp">
+        <source src="https://www.draftly.space/preset-sites/bootloader/media/vid/hero.mp4" type="video/mp4" />
+      </video>
+      <div class="hero__scan" aria-hidden="true"></div>
+      <div class="bezel" aria-hidden="true"></div>
 
-<section class="hero">
-<div class="hero-grid">
-<div>
-<div class="badge">CRACKER · REVERSE ENGINEER · BINARY RESEARCHER</div>
-<h1>
-<div class="h1-line"><span class="hl">SEIF</span></div>
-<div class="h1-line"><span>Crack protections.</span></div>
-<div class="h1-line"><span>Master the binary.</span></div>
-</h1>
-<p class="desc">I live and breathe reverse engineering — unpacking VMProtect, analyzing DRM, crafting keygens, loaders, and patches. Everything I do is for research and educational purposes. No shady stuff, just pure low-level problem solving.</p>
-<div class="btn-g">
-<a href="#repos" class="btn-p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>EXPLORE TOOLS</a>
-<a href="#toolchain" class="btn-o">METHODOLOGY</a>
-</div>
-</div>
-<div class="hero-visual">
-<div class="hex-ring"></div>
-<div class="hex-ring"></div>
-<div class="hex-ring"></div>
-<div class="hero-center">
-<div class="big">0xSEIF</div>
-<div class="sub">LOW LEVEL · HIGH IMPACT</div>
-</div>
-</div>
-</div>
-</section>
+      <div class="radar" data-radar aria-hidden="true">
+        <span class="radar__brg mono">BRG <b data-brg>264</b>&deg; · RNG 22 REPOS</span>
+        <span class="radar__tick radar__tick--n mono">000</span>
+        <span class="radar__tick radar__tick--e mono">090</span>
+        <span class="radar__tick radar__tick--s mono">180</span>
+        <span class="radar__tick radar__tick--w mono">270</span>
+      </div>
 
-<div class="stats">
-<div class="stat"><div class="stat-n">20+</div><div class="stat-l">OPEN TOOLS</div></div>
-<div class="stat"><div class="stat-n">x86/ARM</div><div class="stat-l">ARCH</div></div>
-<div class="stat"><div class="stat-n">VMP3</div><div class="stat-l">UNPACKING</div></div>
-<div class="stat"><div class="stat-n">100%</div><div class="stat-l">RESEARCH</div></div>
-</div>
+      <div class="blip" data-blip="0" aria-hidden="true"><i></i><span><b>don-pe-analyzer</b><small>rust · 37 stars</small></span></div>
+      <div class="blip is-left" data-blip="1" aria-hidden="true"><i></i><span><b>aether-browser</b><small>rust · webview</small></span></div>
+      <div class="blip is-left on" data-blip="2" aria-hidden="true"><i></i><span><b>WNF-lens</b><small>rust · egui</small></span></div>
+      <div class="duck-tag" data-duck aria-hidden="true"><span>debugger (rubber)</span></div>
 
-<div class="marquee">
-<div class="marquee-in">
-<span>REVERSE ENGINEERING</span><span>·</span><span>BINARY ANALYSIS</span><span>·</span><span>DRM RESEARCH</span><span>·</span><span>VMPROTECT UNPACKING</span><span>·</span><span>KEYGEN ENGINEERING</span><span>·</span><span>ANTI-DEBUG BYPASS</span><span>·</span><span>MEMORY CORRUPTION</span><span>·</span>
-<span>REVERSE ENGINEERING</span><span>·</span><span>BINARY ANALYSIS</span><span>·</span><span>DRM RESEARCH</span><span>·</span><span>VMPROTECT UNPACKING</span><span>·</span><span>KEYGEN ENGINEERING</span><span>·</span><span>ANTI-DEBUG BYPASS</span><span>·</span><span>MEMORY CORRUPTION</span><span>·</span>
-</div>
-</div>
+      <pre class="bootlog" data-bootlog aria-hidden="true"><span data-boot-text></span><span class="blink">█</span></pre>
 
-<section id="cracking" class="sec">
-<div class="sec-tag">CORE EXPERTISE</div>
-<h2 class="sec-title">How I <span>break</span> stuff</h2>
-<div class="cards">
-<div class="card"><span class="icon">🔓</span><h3>DRM Analysis</h3><p>Deep diving into Steam & Denuvo protections, emulating license servers, stripping anti-tamper for research.</p><div class="tags"><span class="tag">Steam</span><span class="tag">Denuvo</span></div></div>
-<div class="card"><span class="icon">📦</span><h3>VMProtect Unpacking</h3><p>Full unpacking of VMProtect 2.x/3.x, handler analysis, trace reconstruction, and custom deobfuscation.</p><div class="tags"><span class="tag">VMProtect</span><span class="tag">Unpack</span></div></div>
-<div class="card"><span class="icon">🔑</span><h3>Keygen Engineering</h3><p>Reversing licensing algorithms, RSA bypass, writing clean patchless keygens in C/ASM.</p><div class="tags"><span class="tag">Keygen</span><span class="tag">RSA</span></div></div>
-<div class="card"><span class="icon">🧩</span><h3>Loaders & Patchers</h3><p>Building runtime loaders, DLL proxying, inline patching, and memory hooks.</p><div class="tags"><span class="tag">DLL Proxy</span><span class="tag">Inline patch</span></div></div>
-<div class="card"><span class="icon">🛡️</span><h3>Anti-Debug Evasion</h3><p>Defeating timing checks, NtGlobalFlag tricks, hardware breakpoint detection.</p></div>
-<div class="card"><span class="icon">🌐</span><h3>Network License Emu</h3><p>Reversing client-server validation, building local emulators for license servers.</p></div>
-</div>
-</section>
+      <div class="hero__copy">
+        <span class="chip mono" data-intro="eyebrow">Reverse engineering · low-level Windows · tools in the open</span>
+        <h1 data-rise>Power on.<br />Read the<br /><em>binary.</em><br />Build the tool.</h1>
+        <p class="hero__sub" data-intro="sub">Thirteen public tools, one toolbox, zero toy apps. Last push: DON, 7 December 2026.</p>
+        <div class="hero__cta">
+          <a class="btn btn--phos" data-intro="cta" href="https://github.com/857seif">Open GitHub <i class="cursor" aria-hidden="true"></i></a>
+          <a class="btn btn--ghost" data-intro="cta" href="#log">Browse the log</a>
+        </div>
+        <ul class="proof mono" data-intro="proof">
+          <li>22 public repos</li>
+          <li>37 stars on DON</li>
+          <li><span class="seatbar" aria-hidden="true"><i style="width:100%"></i></span> 13 tools in the log</li>
+        </ul>
+      </div>
+    </section>
 
-<section id="toolchain" class="sec">
-<div class="sec-tag">FULL TOOLCHAIN</div>
-<h2 class="sec-title">My <span>arsenal</span></h2>
-<div class="tool-row">
-<span class="tag">x64dbg</span><span class="tag">IDA Pro</span><span class="tag">Ghidra</span><span class="tag">WinDbg</span>
-<span class="tag">x86 asm</span><span class="tag">Rust</span><span class="tag">C++</span>
-<span class="tag">Python</span><span class="tag">Frida</span><span class="tag">C#</span>
-<span class="tag">PowerShell</span><span class="tag">Batch</span>
-</div>
-<div class="cards">
-<div class="card"><span class="icon">🔧</span><h3>Debugging & Disassembly</h3><p>Heavy usage of x64dbg, IDA scripting, and WinDbg. I break anti-debug tricks and unpack custom protectors.</p></div>
-<div class="card"><span class="icon">⚙️</span><h3>Automation</h3><p>Writing unpackers, patchers, and keygen generators in Rust and Python for automated workflows.</p></div>
-<div class="card"><span class="icon">🧠</span><h3>Static + Dynamic Analysis</h3><p>Combining Ghidra decompilation with Frida hooking to analyze obfuscated binaries.</p></div>
-<div class="card"><span class="icon">🔬</span><h3>Exploit Research</h3><p>Memory corruption, kernel driver analysis — all in controlled research environments.</p></div>
-</div>
-</section>
+    <!-- ============ CHAPTER: pinned build sequence ============ -->
+    <section class="chapter" id="build" aria-label="How a tool gets built">
+      <div class="chapter__sticky">
+        <video class="chapter__video" data-chapter-video muted loop playsinline preload="metadata" aria-hidden="true">
+          <source src="https://www.draftly.space/preset-sites/bootloader/media/vid/city.mp4" type="video/mp4" />
+        </video>
+        <div class="chapter__scan" aria-hidden="true"></div>
+        <div class="chapter__hud mono">
+          <span>$ ./build</span>
+          <span>phase <b data-phase>01</b>/04</span>
+          <span class="chapter__prog"><i data-rail-fill></i></span>
+          <span data-pct>0 %</span>
+        </div>
+        <ol class="chapter__rail mono" aria-hidden="true">
+          <li data-rail-mark="0">read</li>
+          <li data-rail-mark="1">map</li>
+          <li data-rail-mark="2">rebuild</li>
+          <li data-rail-mark="3">build</li>
+        </ol>
 
-<section id="skills" class="sec">
-<div class="sec-tag">COMPETENCY MATRIX</div>
-<h2 class="sec-title">Skill <span>breakdown</span></h2>
-<div class="skills">
-<div class="skill-r skill-h"><div>DISCIPLINE</div><div>RATING</div><div>NOTES</div></div>
-<div class="skill-r"><div>Reverse Engineering (x86/x64)</div><div>★★★★★</div><div>Full binary analysis & unpacking</div></div>
-<div class="skill-r"><div>VMProtect / DRM</div><div>★★★★☆</div><div>Handler dumping, VM entry recovery</div></div>
-<div class="skill-r"><div>Keygen & License</div><div>★★★★☆</div><div>Algorithm reversal, patchless keygens</div></div>
-<div class="skill-r"><div>Patching & Loaders</div><div>★★★★★</div><div>Runtime patching, DLL proxying</div></div>
-<div class="skill-r"><div>Anti-Debug Bypass</div><div>★★★★☆</div><div>Timing, NtGlobalFlag, hardware BP</div></div>
-<div class="skill-r"><div>Exploit Development</div><div>★★★★☆</div><div>Memory corruption, weaponized PoC</div></div>
-</div>
-</section>
+        <div class="beat beat--tl" data-beat="0">
+          <p class="beat__k mono" data-copy>phase 01 · read</p>
+          <h2 data-rise>Take the file apart one <em>function</em> at a time.</h2>
+          <p data-copy>Headers, sections, imports, entropy. Static first, always: nothing runs, everything gets read.</p>
+        </div>
+        <div class="beat beat--tl" data-beat="1">
+          <p class="beat__k mono" data-copy>phase 02–03 · map</p>
+          <h2 data-rise>Four phases. One <em>tool.</em></h2>
+          <ol class="phases mono" data-copy>
+            <li><span>01</span>read</li>
+            <li><span>02</span>map</li>
+            <li><span>03</span>rebuild</li>
+            <li><span>04</span>build</li>
+          </ol>
+          <p data-copy>From raw bytes to a working analyzer: parse the PE, map what it does, rebuild the picture, then wrap it as a GUI and a CLI.</p>
+        </div>
+        <div class="beat beat--l" data-beat="2">
+          <p class="beat__k mono" data-copy>phase 04 · build</p>
+          <h2 data-rise>Public is the <em>proof.</em></h2>
+          <p data-copy>Public and open: every tool on this page has a repo, and the commit history behind it.</p>
+        </div>
+        <div class="beat beat--r" data-beat="3">
+          <p class="beat__k mono" data-copy>after · orbit</p>
+          <dl class="beat__stats">
+            <div><dt>22</dt><dd class="mono">public repos</dd></div>
+            <div><dt>37</dt><dd class="mono">stars on DON</dd></div>
+            <div><dt>13</dt><dd class="mono">tools in the log</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
 
-<section id="repos" class="sec">
-<div class="sec-tag">RELEASES & TOOLS</div>
-<h2 class="sec-title">My <span>tools</span></h2>
-<div class="cards">
-<div class="card repo-card" data-url="https://github.com/857seif/SYS-Unlocked"><span class="icon">⚡</span><h3>SYS-Unlocked</h3><p>Load unsigned drivers without signature enforcement. Bypass DSE, PatchGuard, HVCI.</p><div class="tags"><span class="tag">Kernel</span><span class="tag">Driver</span><span class="tag">Bypass</span></div></div>
-<div class="card repo-card" data-url="https://github.com/857seif/FolderGuard"><span class="icon">🛡️</span><h3>FolderGuard</h3><p>Protection against Amtera & RenPy stealers. Stops credential harvesters.</p><div class="tags"><span class="tag">Anti-Stealer</span><span class="tag">Protection</span></div></div>
-<div class="card repo-card" data-url="https://github.com/857seif/atuo-contributions"><span class="icon">📊</span><h3>Auto Contributions</h3><p>Fake GitHub contributions via API. Boost your green squares.</p><div class="tags"><span class="tag">Automation</span><span class="tag">GitHub</span></div></div>
-<div class="card repo-card" data-url="https://github.com/857seif/custom-dll-proxy"><span class="icon">🧩</span><h3>Custom DLL Proxy</h3><p>Load DLLs and EXEs anywhere with full privileges. Silent and reliable.</p><div class="tags"><span class="tag">DLL Proxy</span><span class="tag">Loader</span></div></div>
-<div class="card repo-card" data-url="https://github.com/857seif/steam-fox-drm-unloacker"><span class="icon">🦊</span><h3>Steam Fox DRM Unlocker</h3><p>Research tool for studying Steam DRM and removing limitations.</p><div class="tags"><span class="tag">DRM</span><span class="tag">Steam</span></div></div>
-<div class="card repo-card" data-url="https://github.com/857seif/atuo-DLL-Proxy-generator"><span class="icon">🧩</span><h3>Auto DLL Proxy Generator</h3><p>Generates ready-to-use proxy DLLs for hooking and code injection.</p><div class="tags"><span class="tag">DLL</span><span class="tag">Hooking</span></div></div>
-<div class="card repo-card" data-url="https://github.com/857seif/online-fix-for-steam"><span class="icon">🔧</span><h3>Online Fix for Steam</h3><p>Steam multiplayer emulation for offline/LAN research.</p></div>
-<div class="card repo-card" data-url="https://github.com/857seif/antimalware_protector"><span class="icon">🛡️</span><h3>Antimalware Protector</h3><p>Behavioral analysis & AV internals research.</p></div>
-<div class="card repo-card" data-url="https://github.com/857seif/microsoft_token_generator"><span class="icon">⚡</span><h3>Microsoft Token Generator</h3><p>Async token engine with proxy rotation, written in Rust.</p></div>
-<div class="card repo-card" data-url="https://github.com/857seif/Depot-dawnloader-gui-for-free"><span class="icon">🎮</span><h3>Depot Downloader GUI</h3><p>Clean GUI for downloading Steam depots.</p></div>
-<div class="card repo-card" data-url="https://github.com/857seif/sa_cleaner"><span class="icon">🧹</span><h3>SA Cleaner for RAM</h3><p>Lightweight RAM cleaner and memory optimizer for system performance.</p><div class="tags"><span class="tag">RAM</span><span class="tag">Optimizer</span></div></div>
-<div class="card repo-card" data-url="https://github.com/857seif/WNF-Hijack"><span class="icon">🌀</span><h3>WNF-Hijack Framework</h3><p>Low-level Windows payload execution using WNF & Thread Pools — bypass EDR/AV.</p><div class="tags"><span class="tag">Windows</span><span class="tag">WNF</span><span class="tag">ThreadPool</span></div></div>
-<div class="card repo-card" data-url="#"><span class="icon">🧬</span><h3>VMP Unpack Stub <span style="font-size:10px;color:var(--a)">[PRIVATE]</span></h3><p>VMProtect trace recompiler — contact for research collab.</p><div class="tags"><span class="tag">Private</span><span class="tag">VMProtect</span></div></div>
-</div>
-<div style="text-align:center;margin-top:24px"><span style="font-size:10px;background:rgba(0,0,0,0.4);padding:6px 16px;border-radius:40px;color:#666">All tools for educational & security research only</span></div>
-</section>
+    <!-- ============ 01 / TOOLS ============ -->
+    <section class="sec tools" id="tools">
+      <div class="wrap sec__head">
+        <p class="label mono" data-reveal data-copy>01 / tools</p>
+        <h2 class="h2" id="tools-h" data-rise>Pick a lane. <em>Read the code.</em></h2>
+      </div>
+      <div class="wrap tool-grid">
+        <a class="tool" href="https://github.com/857seif/don-pe-analyzer" data-reveal data-reveal-delay="0">
+          <div class="ph tool__ph">
+            <div class="ph__in">
+              <img src="https://www.draftly.space/preset-sites/bootloader/media/img/track-web-1920.webp" alt="Wireframe lattice built from a stack of analysis layers" width="1920" height="2400" loading="lazy" />
+              <span class="tool__scan" aria-hidden="true"></span>
+            </div>
+          </div>
+          <div class="tool__body">
+            <p class="mono tool__id">./bin <span>01</span></p>
+            <h3>Binary analysis</h3>
+            <p class="mono tool__stack" data-copy>Rust · C++ · Python</p>
+            <p class="tool__ships" data-copy><span class="mono">repos →</span> DON, WNFlens, Universal Decompiler, Packer-to-Source</p>
+            <p class="tool__foot mono" data-copy><b>4 tools</b> · all public</p>
+          </div>
+        </a>
+        <a class="tool" href="https://github.com/857seif/sa_cleaner" data-reveal data-reveal-delay="0.08">
+          <div class="ph tool__ph">
+            <div class="ph__in">
+              <img src="https://www.draftly.space/preset-sites/bootloader/media/img/track-data-1920.webp" alt="Wireframe bar field rising from a round base" width="1920" height="2400" loading="lazy" />
+              <span class="tool__scan" aria-hidden="true"></span>
+            </div>
+          </div>
+          <div class="tool__body">
+            <p class="mono tool__id">./sys <span>02</span></p>
+            <h3>Systems &amp; tooling</h3>
+            <p class="mono tool__stack" data-copy>Rust · Win32 · C++</p>
+            <p class="tool__ships" data-copy><span class="mono">repos →</span> SA Cleaner, DLL Proxy, Proxy Generator, Fake FPS</p>
+            <p class="tool__foot mono" data-copy><b>4 tools</b> · all public</p>
+          </div>
+        </a>
+        <a class="tool" href="https://github.com/857seif/aether-browser" data-reveal data-reveal-delay="0.16">
+          <div class="ph tool__ph">
+            <div class="ph__in">
+              <img src="https://www.draftly.space/preset-sites/bootloader/media/img/track-cloud-1920.webp" alt="Wireframe cylinders stacked on a shared base" width="1920" height="2400" loading="lazy" />
+              <span class="tool__scan" aria-hidden="true"></span>
+            </div>
+          </div>
+          <div class="tool__body">
+            <p class="mono tool__id">./app <span>03</span></p>
+            <h3>Apps &amp; interfaces</h3>
+            <p class="mono tool__stack" data-copy>Rust · egui · Java</p>
+            <p class="tool__ships" data-copy><span class="mono">repos →</span> ARther, ARther IDE, Spark Launcher, Game Filter, RuntimeX</p>
+            <p class="tool__foot mono" data-copy><b>5 tools</b> · all public</p>
+          </div>
+        </a>
+      </div>
+      <div class="wrap sec__foot" data-reveal>
+        <a class="link mono" href="#log">→ the full commit log</a>
+      </div>
+    </section>
 
-<div class="contact">
-<h3>There will be More</h3>
-<p>github page</p>
-<div class="btn-g" style="justify-content:center">
-<a href="https://github.com/857seif" class="btn-p" target="_blank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>GitHub · 857seif</a>
-</div>
-</div>
+    <!-- ============ 02 / OUTCOMES ============ -->
+    <section class="sec outcomes" id="outcomes">
+      <div class="outcomes__banner">
+        <div class="ph ph--flat" data-reveal-img>
+          <div class="ph__in">
+            <div class="px">
+              <img src="https://www.draftly.space/preset-sites/bootloader/media/img/outcomes-banner-1920.webp" alt="Wireframe staircase climbing to a ridge" width="1920" height="731" loading="lazy" />
+            </div>
+          </div>
+        </div>
+        <div class="wrap outcomes__head">
+          <p class="label mono" data-reveal data-copy>02 / outcomes</p>
+          <h2 class="h2" id="out-h" data-rise>Built in <em>public.</em></h2>
+        </div>
+      </div>
+      <div class="wrap outcomes__grid">
+        <dl class="counters" data-counters data-reveal>
+          <div><dt><span data-count="13">13</span></dt><dd class="mono" data-copy>tools in the log</dd></div>
+          <div><dt><span data-count="37">37</span></dt><dd class="mono" data-copy>stars on DON</dd></div>
+          <div><dt><span data-count="22">22</span></dt><dd class="mono" data-copy>public repos</dd></div>
+        </dl>
+        <div class="roles" data-reveal>
+          <p class="mono roles__t" data-copy>Languages across the thirteen tools</p>
+          <ul data-roles>
+            <li><span>Rust</span><span class="bar"><i style="--w:69%"></i></span><b>69 %</b></li>
+            <li><span>Python</span><span class="bar"><i style="--w:15%"></i></span><b>15 %</b></li>
+            <li><span>Java</span><span class="bar"><i style="--w:8%"></i></span><b>8 %</b></li>
+            <li><span>C++</span><span class="bar"><i style="--w:8%"></i></span><b>8 %</b></li>
+          </ul>
+          <a class="link mono" href="#log" data-copy>Read the commit log</a>
+        </div>
+      </div>
+    </section>
 
-<footer>
-<p>SEIF — Reverse Engineering · Binary Analysis · DRM Research · VMProtect Unpacking · Keygen Engineering</p>
-<p>Everything is for educational & security research purposes only.</p>
-</footer>
-</div>
-</main>
+    <!-- ============ 03 / LOG ============ -->
+    <section class="sec log" id="log">
+      <div class="wrap sec__head">
+        <p class="label mono" data-reveal data-copy>03 / log</p>
+        <h2 class="h2" id="co-h" data-rise>Every tool has <em>a commit log.</em></h2>
+      </div>
+      <div class="wrap">
+        <table class="log-table mono">
+          <caption class="sr">Public tools, their area, stack and last push</caption>
+          <thead>
+            <tr><th scope="col">project</th><th scope="col">area</th><th scope="col">stack</th><th scope="col">last push</th><th scope="col">action</th></tr>
+          </thead>
+          <tbody>
+            <tr data-reveal><td><b>DON</b><span class="log-table__repo">don-pe-analyzer</span></td><td>binary analysis</td><td>Rust · egui</td><td>Dec 7, 2026</td><td><a class="btn btn--phos btn--sm" href="https://github.com/857seif/don-pe-analyzer">open repo</a></td></tr>
+            <tr data-reveal><td><b>Spark Launcher</b><span class="log-table__repo">Spark-Launcher</span></td><td>apps</td><td>Java</td><td>Dec 3, 2026</td><td><a class="btn btn--phos btn--sm" href="https://github.com/857seif/Spark-Launcher">open repo</a></td></tr>
+            <tr data-reveal><td><b>Game Filter</b><span class="log-table__repo">Nv1dia-filter-for-all-gpus</span></td><td>apps</td><td>Rust</td><td>Dec 2, 2026</td><td><a class="btn btn--phos btn--sm" href="https://github.com/857seif/Nv1dia-filter-for-all-gpus">open repo</a></td></tr>
+            <tr data-reveal><td><b>WNFlens</b><span class="log-table__repo">WNF-lens</span></td><td>binary analysis</td><td>Rust · egui</td><td>Dec 2, 2026</td><td><a class="btn btn--phos btn--sm" href="https://github.com/857seif/WNF-lens">open repo</a></td></tr>
+            <tr data-reveal><td><b>ARther IDE</b><span class="log-table__repo">aether-idle</span></td><td>apps</td><td>Rust · egui</td><td>Dec 2, 2026</td><td><a class="btn btn--phos btn--sm" href="https://github.com/857seif/aether-idle">open repo</a></td></tr>
+            <tr data-reveal><td><b>ARther</b><span class="log-table__repo">aether-browser</span></td><td>apps</td><td>Rust · WebView2</td><td>Dec 2, 2026</td><td><a class="btn btn--phos btn--sm" href="https://github.com/857seif/aether-browser">open repo</a></td></tr>
+            <tr data-reveal><td><b>Fake FPS</b><span class="log-table__repo">FAKE_FPS</span></td><td>systems</td><td>Rust</td><td>Nov 12, 2026</td><td><a class="btn btn--phos btn--sm" href="https://github.com/857seif/FAKE_FPS">open repo</a></td></tr>
+            <tr data-reveal><td><b>RuntimeX</b><span class="log-table__repo">RuntimeX</span></td><td>apps</td><td>Rust · Tauri</td><td>Jul 24, 2026</td><td><a class="btn btn--phos btn--sm" href="https://github.com/857seif/RuntimeX">open repo</a></td></tr>
+            <tr data-reveal><td><b>SA Cleaner</b><span class="log-table__repo">sa_cleaner</span></td><td>systems</td><td>Rust · C++</td><td>Oct 30, 2026</td><td><a class="btn btn--phos btn--sm" href="https://github.com/857seif/sa_cleaner">open repo</a></td></tr>
+            <tr data-reveal><td><b>Packer-to-Source</b><span class="log-table__repo">anti-static-analysis-for-exe-files</span></td><td>binary analysis</td><td>C++</td><td>Oct 7, 2026</td><td><a class="btn btn--phos btn--sm" href="https://github.com/857seif/anti-static-analysis-for-exe-files">open repo</a></td></tr>
+            <tr data-reveal><td><b>Universal Decompiler</b><span class="log-table__repo">UNIVERSAL_DECOMPILER</span></td><td>binary analysis</td><td>Python</td><td>Aug 18, 2026</td><td><a class="btn btn--phos btn--sm" href="https://github.com/857seif/UNIVERSAL_DECOMPILER">open repo</a></td></tr>
+            <tr data-reveal><td><b>Custom DLL Proxy</b><span class="log-table__repo">custom-dll-proxy</span></td><td>systems</td><td>Rust</td><td>Jul 20, 2026</td><td><a class="btn btn--phos btn--sm" href="https://github.com/857seif/custom-dll-proxy">open repo</a></td></tr>
+            <tr data-reveal><td><b>DLL Proxy Generator</b><span class="log-table__repo">atuo-DLL-Proxy-generator</span></td><td>systems</td><td>Python</td><td>May 20, 2026</td><td><a class="btn btn--phos btn--sm" href="https://github.com/857seif/atuo-DLL-Proxy-generator">open repo</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
 
-<script>
-const themes=[{id:1,a:"#FF2A6D",b:"#FF7A00"},{id:2,a:"#C084FC",b:"#E9AFFE"},{id:3,a:"#F97316",b:"#FDBA74"},{id:4,a:"#06B6D4",b:"#67E8F9"},{id:5,a:"#D946EF",b:"#F0ABFC"},{id:6,a:"#FF4D4D",b:"#FF9999"},{id:7,a:"#2DD4BF",b:"#6EE7B7"},{id:8,a:"#A855F7",b:"#D8B4FE"},{id:9,a:"#10B981",b:"#6EE7B7"},{id:10,a:"#EF4444",b:"#FCA5A5"},{id:11,a:"#60A5FA",b:"#93C5FD"},{id:12,a:"#FDE047",b:"#FEF08A"}];
-const tg=document.getElementById('themeGrid');
-function setTheme(id){const t=themes.find(x=>x.id===id);if(t){document.documentElement.style.setProperty('--a',t.a);document.documentElement.style.setProperty('--ag',t.a+'4D');localStorage.setItem('seif_theme',id);document.querySelectorAll('.theme-c').forEach(el=>el.classList.toggle('active',+el.dataset.t===id));}}
-themes.forEach(t=>{const d=document.createElement('div');d.className='theme-c';d.dataset.t=t.id;d.style.background=`linear-gradient(135deg,${t.a},${t.b})`;d.addEventListener('click',()=>setTheme(t.id));tg.appendChild(d);});
-const sv=localStorage.getItem('seif_theme');if(sv)setTheme(parseInt(sv));else setTheme(1);
-const tb=document.getElementById('themeToggle'),tp=document.getElementById('themePanel');
-tb.addEventListener('click',e=>{e.stopPropagation();tp.classList.toggle('open');});
-document.addEventListener('click',e=>{if(!tp.contains(e.target)&&e.target!==tb)tp.classList.remove('open');});
+    <!-- ============ 04 / STACK ============ -->
+    <section class="sec stack" id="stack">
+      <div class="wrap stack__grid">
+        <figure class="stack__fig">
+          <div class="ph" data-reveal-img>
+            <div class="ph__in">
+              <div class="px">
+                <img src="https://www.draftly.space/preset-sites/bootloader/media/img/mentors-1920.webp" alt="Wireframe figure at a desk reading a stack of layers" width="1920" height="2400" loading="lazy" />
+              </div>
+            </div>
+          </div>
+        </figure>
+        <div>
+          <p class="label mono" data-reveal data-copy>04 / stack</p>
+          <h2 class="h2" id="me-h" data-rise>Written in tools <em>you can read.</em></h2>
+          <div class="filter mono" role="group" aria-label="Filter the stack by lane" data-filter data-reveal>
+            <button type="button" data-f="all" aria-pressed="true">all</button>
+            <button type="button" data-f="systems" aria-pressed="false">./systems</button>
+            <button type="button" data-f="tooling" aria-pressed="false">./tooling</button>
+            <button type="button" data-f="apps" aria-pressed="false">./apps</button>
+          </div>
+          <ul class="stack-list" data-stack>
+            <li data-lane="systems"><b>Rust</b><span>egui, Win32, WebView2 bindings</span><span class="mono">8 of 13 tools</span></li>
+            <li data-lane="systems"><b>C++</b><span>packer core, memory engine</span><span class="mono">1 tool</span></li>
+            <li data-lane="tooling"><b>Python</b><span>automation, decompiler glue</span><span class="mono">2 tools</span></li>
+            <li data-lane="apps"><b>Java</b><span>Spark Launcher, loaders</span><span class="mono">1 tool</span></li>
+            <li data-lane="tooling"><b>x64dbg · IDA</b><span>where the reading happens</span><span class="mono">daily</span></li>
+            <li data-lane="apps"><b>HTML · CSS · JS</b><span>ARther's whole interface</span><span class="mono">one shell</span></li>
+          </ul>
+          <p class="stack__empty mono" data-empty hidden>nothing in this lane yet — pick another.</p>
+        </div>
+      </div>
+    </section>
 
-const cvs=document.getElementById('canvasBg'),ctx=cvs.getContext('2d');
-let W,H,particles=[];
-function resize(){W=cvs.width=window.innerWidth;H=cvs.height=window.innerHeight;}
-resize();window.addEventListener('resize',resize);
-class P{constructor(){this.x=Math.random()*W;this.y=Math.random()*H;this.vx=(Math.random()-0.5)*0.5;this.vy=(Math.random()-0.5)*0.5;this.s=Math.random()*2+1;this.o=Math.random()*0.5+0.2;}
-update(){this.x+=this.vx;this.y+=this.vy;if(this.x<0||this.x>W)this.vx*=-1;if(this.y<0||this.y>H)this.vy*=-1;}
-draw(){ctx.beginPath();ctx.arc(this.x,this.y,this.s,0,Math.PI*2);ctx.fillStyle=`rgba(255,42,109,${this.o})`;ctx.fill();}}
-for(let i=0;i<100;i++)particles.push(new P());
-function animate(){ctx.clearRect(0,0,W,H);particles.forEach(p=>{p.update();p.draw();});
-for(let i=0;i<particles.length;i++){for(let j=i+1;j<particles.length;j++){const dx=particles[i].x-particles[j].x,dy=particles[i].y-particles[j].y,d=Math.sqrt(dx*dx+dy*dy);if(d<120){ctx.beginPath();ctx.moveTo(particles[i].x,particles[i].y);ctx.lineTo(particles[j].x,particles[j].y);ctx.strokeStyle=`rgba(255,42,109,${0.08*(1-d/120)})`;ctx.lineWidth=0.5;ctx.stroke();}}}
-requestAnimationFrame(animate);}
-animate();
+    <!-- ============ 05 / MAN ============ -->
+    <section class="sec faq" id="faq">
+      <div class="wrap faq__grid">
+        <div>
+          <p class="label mono" data-reveal data-copy>05 / man</p>
+          <h2 class="h2" id="faq-h" data-rise>man <em>seif</em></h2>
+          <figure class="faq__fig" data-reveal>
+            <img src="gif.gif" alt="Seif's neon logo: the word SEIF with headphones" width="288" height="288" loading="lazy" />
+            <figcaption class="mono">the mark, still animating</figcaption>
+          </figure>
+        </div>
+        <div class="acc" data-acc>
+          <div class="acc__item" data-reveal>
+            <h3><button type="button" id="faq-b-0" aria-expanded="false" aria-controls="faq-0"><span class="mono">01</span><span>Do your tools run the files they read?</span><i aria-hidden="true">+</i></button></h3>
+            <div class="acc__panel" id="faq-0" role="region" aria-labelledby="faq-b-0" hidden><p>No. DON and WNFlens read bytes only: nothing is executed and no Windows API is called. Network features stay off until you set them up yourself and confirm each one on screen.</p></div>
+          </div>
+          <div class="acc__item" data-reveal>
+            <h3><button type="button" id="faq-b-1" aria-expanded="false" aria-controls="faq-1"><span class="mono">02</span><span>Which platforms?</span><i aria-hidden="true">+</i></button></h3>
+            <div class="acc__panel" id="faq-1" role="region" aria-labelledby="faq-b-1" hidden><p>Windows 10 and 11 for most of them. Spark Launcher and ARther IDE also build on Linux. Nothing here targets macOS yet.</p></div>
+          </div>
+          <div class="acc__item" data-reveal>
+            <h3><button type="button" id="faq-b-2" aria-expanded="false" aria-controls="faq-2"><span class="mono">03</span><span>Is the source public?</span><i aria-hidden="true">+</i></button></h3>
+            <div class="acc__panel" id="faq-2" role="region" aria-labelledby="faq-b-2" hidden><p>Yes. Every tool on this page has a public repo, linked from the log.</p></div>
+          </div>
+          <div class="acc__item" data-reveal>
+            <h3><button type="button" id="faq-b-3" aria-expanded="false" aria-controls="faq-3"><span class="mono">04</span><span>Can I reuse the code?</span><i aria-hidden="true">+</i></button></h3>
+            <div class="acc__panel" id="faq-3" role="region" aria-labelledby="faq-b-3" hidden><p>Check the licence on each repo before you ship it. Where a repo carries no licence file, the default is all rights reserved.</p></div>
+          </div>
+          <div class="acc__item" data-reveal>
+            <h3><button type="button" id="faq-b-4" aria-expanded="false" aria-controls="faq-4"><span class="mono">05</span><span>How do I reach you?</span><i aria-hidden="true">+</i></button></h3>
+            <div class="acc__panel" id="faq-4" role="region" aria-labelledby="faq-b-4" hidden><p>Open an issue on the repo you care about. A pull request with a fix is even better.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-const nav=document.getElementById('nav');
-window.addEventListener('scroll',()=>nav.classList.toggle('sc',window.scrollY>40));
+    <!-- ============ CLOSING ============ -->
+    <section class="closing">
+      <div class="closing__media" aria-hidden="true">
+        <div class="ph ph--flat">
+          <div class="ph__in">
+            <img src="https://www.draftly.space/preset-sites/bootloader/media/img/k3-rocket-planet-1920.webp" alt="" width="1920" height="1080" loading="lazy" />
+          </div>
+        </div>
+      </div>
+      <div class="wrap closing__in">
+        <h2 class="h2" id="cl-h" data-rise>Your build is <em>one keystroke</em> away.</h2>
+        <a class="btn btn--phos" data-reveal href="https://github.com/857seif">Open GitHub <i class="cursor" aria-hidden="true"></i></a>
+        <p class="mono" data-reveal data-copy>Last push: DON · 7 December 2026 · all systems nominal.</p>
+      </div>
+    </section>
 
-const obs=new IntersectionObserver((e)=>{e.forEach(x=>{if(x.isIntersecting)x.target.classList.add('vis');});},{threshold:0.08});
-document.querySelectorAll('.sec,.card,.stat,.contact,footer,.banner').forEach(el=>{el.classList.add('reveal');obs.observe(el);});
-
-const mb=document.getElementById('mobBtn'),mm=document.getElementById('mobMenu');
-mb.addEventListener('click',()=>{mm.classList.toggle('open');document.body.style.overflow=mm.classList.contains('open')?'hidden':'';});
-document.querySelectorAll('.mob-menu a,.nav-l a').forEach(l=>{l.addEventListener('click',()=>{mm.classList.remove('open');document.body.style.overflow='';});});
-
-document.querySelectorAll('a[href^="#"]').forEach(a=>{a.addEventListener('click',function(e){const t=document.querySelector(this.getAttribute('href'));if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth'});}});});
-
-document.querySelectorAll('.repo-card').forEach(c=>{const u=c.getAttribute('data-url');if(u&&u!=='#')c.addEventListener('click',()=>window.open(u,'_blank'));});
-
-const cur=document.getElementById('cursor'),cd=document.getElementById('cursorDot');
-let mx=0,my=0,cx=0,cy=0;
-document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cd.style.left=mx+'px';cd.style.top=my+'px';});
-function loop(){cx+=(mx-cx)*0.15;cy+=(my-cy)*0.15;cur.style.left=cx+'px';cur.style.top=cy+'px';requestAnimationFrame(loop);}
-loop();
-document.querySelectorAll('a,button,.card,.tag,.theme-c').forEach(el=>{el.addEventListener('mouseenter',()=>cur.classList.add('hover'));el.addEventListener('mouseleave',()=>cur.classList.remove('hover'));});
-if(window.matchMedia('(pointer:coarse)').matches){cur.style.display='none';cd.style.display='none';document.body.style.cursor='auto';}
-</script>
+    <!-- ============ FOOTER ============ -->
+    <footer class="foot">
+      <div class="wrap foot__grid mono">
+        <div>
+          <a class="brand" href="#top"><span class="brand__host">seif@857seif</span><span class="brand__tilde">:~$</span></a>
+          <p data-copy>Reverse engineering and low-level Windows tools. Built in the open.</p>
+        </div>
+        <div>
+          <h4>// page</h4>
+          <ul>
+            <li><a href="#tools">./tools</a></li>
+            <li><a href="#log">./log</a></li>
+            <li><a href="#stack">./stack</a></li>
+            <li><a href="#faq">man</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>// source</h4>
+          <ul>
+            <li><a href="https://github.com/857seif/857seif">this site</a></li>
+            <li><a href="https://github.com/857seif/don-pe-analyzer">DON</a></li>
+            <li><a href="https://github.com/857seif">github.com/857seif</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>// find</h4>
+          <ul>
+            <li><a href="https://github.com/857seif">github</a></li>
+            <li>Windows 10 · 11</li>
+            <li>Rust · C++ · Python</li>
+          </ul>
+        </div>
+      </div>
+      <p class="foot__word" aria-hidden="true">SEIF</p>
+      <div class="wrap foot__bottom mono">
+        <span>© 2026 Seif</span>
+        <span>built in the open · exit 0</span>
+      </div>
+    </footer>
+  </main>
 </body>
 </html>
